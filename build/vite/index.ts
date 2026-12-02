@@ -12,6 +12,7 @@ import { createSvgIconsPlugin } from 'vite-plugin-svg-icons-ng'
 import UnoCSS from 'unocss/vite'
 import { visualizer } from 'rollup-plugin-visualizer'
 import type { PluginOption } from 'vite'
+import { autoImportOptions } from './autoImports.mjs'
 import { createOfflineIconsPlugin } from './offlineIcons'
 import { createElementPlusStylePlugin, isAllElementPlusStyle } from './elementPlusStyle'
 import { createUrlCopyPlugin } from './urlCopy'
@@ -55,19 +56,8 @@ export function createVitePlugins(isBuild = false, env: Record<string, string> =
         /\.vue\?vue/, // .vue
         /\.md$/ // .md
       ],
-      imports: [
-        'vue',
-        'vue-router',
-        // 可额外添加需要 autoImport 的组件
-        {
-          '@/hooks/web/useI18n': ['useI18n'],
-          '@/hooks/web/useMessage': ['useMessage'],
-          '@/hooks/web/useTable': ['useTable'],
-          '@/utils/formRules': ['required'],
-          '@/utils/dict': ['DICT_TYPE']
-        }
-      ],
-      dts: !isBuild && 'src/types/auto-imports.d.ts',
+      ...autoImportOptions,
+      dts: !isBuild && autoImportOptions.dts,
       resolvers: [elementPlusResolver()],
       eslintrc: {
         enabled: false, // Default `false`
