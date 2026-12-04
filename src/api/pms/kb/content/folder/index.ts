@@ -71,5 +71,5 @@ export const deleteKnowledgeFolder = (id: number) => {
 
 // 移动知识库文件夹
 export const moveKnowledgeFolder = (data: PmsKnowledgeFolderMoveReqVO) => {
-  return request.put({ url: '/pms/kb/folder/move', data })
+  return request.put<boolean>({ url: '/pms/kb/folder/move', data })
 }

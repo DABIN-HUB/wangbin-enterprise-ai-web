@@ -98,7 +98,7 @@ export const deleteKnowledgeDocument = (id: number) => {
 
 // 移动知识库文档
 export const moveKnowledgeDocument = (data: PmsKnowledgeDocumentMoveReqVO) => {
-  return request.put({ url: '/pms/kb/document/move', data })
+  return request.put<boolean>({ url: '/pms/kb/document/move', data })
 }
 
 // 查询知识库文档搜索分页

@@ -37,7 +37,7 @@
         @collect="handleDocumentCollect"
         @delete="handleContentDeleted"
         @like="handleDocumentLike"
-        @move="moveDialogRef?.open('document', selectedDocument)"
+        @move="moveDialogRef?.open('document', selectedDocument.id)"
         @permission="permissionFormRef?.open(selectedDocument.permissionId)"
         @share="shareDialogRef?.open(selectedDocument.id)"
         @update="openDocumentUpdateForm"
@@ -48,7 +48,7 @@
         :folder="selectedFolder"
         @collect="handleFolderCollect"
         @delete="handleContentDeleted"
-        @move="moveDialogRef?.open('folder', selectedFolder)"
+        @move="moveDialogRef?.open('folder', selectedFolder.id)"
         @node-click="handleNodeClick"
         @permission="permissionFormRef?.open(selectedFolder.permissionId)"
         @update="openFolderForm('update')"
@@ -79,7 +79,12 @@
   <KnowledgeMemberForm ref="memberFormRef" @success="getPageData" />
   <KnowledgeDocumentShareDialog ref="shareDialogRef" />
   <KnowledgeContentPermissionForm ref="permissionFormRef" @success="handleContentChanged" />
-  <KnowledgeContentMoveDialog ref="moveDialogRef" @success="handleMoveChanged" />
+  <KnowledgeContentMoveDialog
+    :key="route.path"
+    ref="moveDialogRef"
+    :library-id="libraryId"
+    @success="handleMoveChanged"
+  />
 </template>
 
 <script lang="ts" setup>
@@ -275,6 +280,10 @@ async function handleNodeClick(node: KnowledgeTreeNode) {
 
 /** 处理目录树节点快捷操作 */
 async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
+  if (command === 'move') {
+    moveDialogRef.value?.open(node.kind, node.entityId)
+    return
+  }
   if (command === 'create-document' || command === 'create-folder' || command === 'upload') {
     if (command === 'create-document') {
       documentCreateFormRef.value?.open(libraryId.value, node.entityId, PmsKnowledgeRootId)
@@ -289,8 +298,6 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
     const folder = await KnowledgeFolderApi.getKnowledgeFolder(node.entityId)
     if (command === 'rename') {
       folderFormRef.value?.open('update', libraryId.value, folder.parentId, folder.id)
-    } else if (command === 'move') {
-      moveDialogRef.value?.open('folder', folder)
     } else if (command === 'delete') {
       await deleteFolder(folder)
     }
@@ -298,7 +305,6 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
   }
   const document = await KnowledgeDocumentApi.getKnowledgeDocument(node.entityId)
   if (command === 'rename') documentUpdateFormRef.value?.open(document.id)
-  else if (command === 'move') moveDialogRef.value?.open('document', document)
   else if (command === 'delete') await deleteDocument(document)
 }
 
